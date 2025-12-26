@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "quickpreview",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}
