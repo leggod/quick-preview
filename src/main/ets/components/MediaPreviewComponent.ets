@@ -139,27 +139,28 @@ export struct MediaPreviewComponent {
         .height('100%')
         .backgroundColor(this.options.backgroundColor)
         .opacity(this.alpha)
-
-      Swiper() {
-        LazyForEach(this.dataSource, (item: ESObject, index: number) => {
-          if (this.thumbBuilder != undefined) {
-            this.thumbBuilder(item, index)
-          } else {
-            this.contentBuilder(item, index)
-          }
-        }, (item: ESObject, index: number) => JSON.stringify(item) + index)
-      }
-      .index(this.currentPage)
-      .margin({
-        left: this.thumbX,
-        top: this.thumbY,
-      })
-      .width(this.thumbWidth)
-      .height(this.thumbHeight)
-      .indicator(false)
-      .loop(false)
-      .cachedCount(0)
-      .visibility(this.animating ? Visibility.Visible : Visibility.Hidden)
+      // 动画还没完成的效果
+      // 先隐藏了，不需要动画，后面可以缩略图，配合一镜到底，做一些个性化
+      /*  Swiper() {
+          LazyForEach(this.dataSource, (item: ESObject, index: number) => {
+            if (this.thumbBuilder != undefined) {
+              this.thumbBuilder(item, index)
+            } else {
+              this.contentBuilder(item, index)
+            }
+          }, (item: ESObject, index: number) => JSON.stringify(item) + index)
+        }
+        .index(this.currentPage)
+        .margin({
+          left: this.thumbX,
+          top: this.thumbY,
+        })
+        .width(this.thumbWidth)
+        .height(this.thumbHeight)
+        .indicator(false)
+        .loop(false)
+        .cachedCount(0)
+        .visibility(this.animating ? Visibility.Visible : Visibility.Hidden)*/
 
       Swiper() {
         LazyForEach(this.dataSource, (item: ESObject, index: number) => {

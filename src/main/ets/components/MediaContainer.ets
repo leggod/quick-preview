@@ -7,7 +7,7 @@ export struct MediaContainer {
   @Require @BuilderParam contentBuilder: () => void
   @Require @Param options: QuickPreviewOptions<ESObject>
   @Param zoomEnable: boolean = true
-  @Param @Require onTap?: () => void
+  @Param onTap: () => void = () => {}
   @Local private itemWidth: number = 0
   private hScroller: Scroller = new Scroller()
   private vScroller: Scroller = new Scroller()
@@ -24,6 +24,7 @@ export struct MediaContainer {
   private currentMediaCenter: Size = { width: 0, height: 0 }
   private isScrolling: boolean = false
   private timeOutTag: number = 0
+
   build() {
     Scroll(this.vScroller) {
       Scroll(this.hScroller) {
@@ -34,11 +35,15 @@ export struct MediaContainer {
         .renderFit(RenderFit.CENTER)
         .onAreaChange(() => {
           if (this.currentScaleRatio == 1) {
-            const h_res = this.hScroller.getItemRect(0)
-            const v_res = this.vScroller.getItemRect(0)
-            this.contentWidth = h_res.width
-            this.contentHeight = v_res.height
-            this.setPanDirection()
+            try {
+              const h_res = this.hScroller.getItemRect(0)
+              const v_res = this.vScroller.getItemRect(0)
+              this.contentWidth = h_res.width
+              this.contentHeight = v_res.height
+              this.setPanDirection()
+            } catch (error) {
+
+            }
           }
         })
       }
@@ -66,7 +71,7 @@ export struct MediaContainer {
     .scrollable(ScrollDirection.Vertical)
     .nestedScroll({
       scrollForward: NestedScrollMode.SELF_FIRST,
-      scrollBackward: NestedScrollMode.SELF_FIRST
+      scrollBackward: NestedScrollMode.PARENT_FIRST
     })
     .onAreaChange((_oldValue, newValue) => {
       this.itemWidth = Number.parseFloat(newValue.width.toString())
@@ -339,9 +344,14 @@ export struct MediaContainer {
     return calculateOffsetY
   }
 
+  // @Issue #IDEC91 https://gitee.com/lyb5834/media-preview/issues/IDEC91 偶现的闪退问题
   isLongPicture(): boolean {
-    const result = this.vScroller.getItemRect(0)
-    return this.currentScaleRatio == 1 && result.height > this.screenHeight
+    try {
+      const result = this.vScroller.getItemRect(0)
+      return this.currentScaleRatio == 1 && result.height > this.screenHeight
+    } catch (error) {
+      return false
+    }
   }
 
   setPanDirection() {
