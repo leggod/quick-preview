@@ -19,6 +19,7 @@
 #### 使用说明
 简单使用
 ```
+import { DefaultMediaModel, DefaultMediaType, QuickPreview, QuickPreviewOptions } from '@xcx/quick-preview'
 @ComponentV2
 struct Test2 {
   @Local resources: DefaultMediaModel[] = [
@@ -54,18 +55,27 @@ struct Test2 {
 
 
 #### 自定义
-* 简单自定义
 
-```
-this.options
-    .setContentBuilder((item, index) => {
-      this.getContentBuilder(item as DefaultMediaModel, index)
-    })
-```
 * 完全自定义
 
-重新
+重新这些，
+包括你要预览的类型，包括预览类型（图片、动图、视频），比如
+
 ```c
+import {
+  MediaModel,
+  MediaPreviewComponent,
+  QuickPreviewOptions,
+  PreviewCloseParam,
+  PromptActionTool
+} from "@xcx/quick-preview"
+//下面3个完全自定义
+import { DefaultImageItem } from "./DefaultImageItem";
+import { DefaultLivePhotoItem } from "./DefaultLivePhotoItem";
+import { DefaultVideoItem } from "./DefaultViedeoItem";
+//这个非必须，不自定义，就在最上面的 import 引入
+import { DefaultMediaModel, DefaultMediaType } from "./DefaultMediaModel";
+@ComponentV2
 export struct DefaultPreview {
   @Require @Param option: QuickPreviewOptions<DefaultMediaModel>
 
@@ -82,7 +92,7 @@ export struct DefaultPreview {
             this.livePhotoBuilder(item, index)
           }
         },
-      thumbBuilder: this.option.thumbBuilder,
+      // thumbBuilder: this.option.thumbBuilder,
       toolBuilder: this.option.toolBuilder,
     })
       .width('100%')

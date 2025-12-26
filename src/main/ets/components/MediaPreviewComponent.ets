@@ -1,9 +1,6 @@
 import { QuickPreviewOptions } from '../models/QuickPreviewOptions'
 import { JSON } from '@kit.ArkTS'
 import { MediaContainer } from './MediaContainer'
-import ComponentUtils from '@ohos.arkui.UIContext';
-import type componentUtils from '@ohos.arkui.componentUtils';
-import { display } from '@kit.ArkUI';
 import { PromptActionTool } from '../utils/PromptActionTool';
 
 class PreviewDataSource implements IDataSource {
@@ -97,7 +94,6 @@ class PreviewDataSource implements IDataSource {
 export struct MediaPreviewComponent {
   @Require @Param options: QuickPreviewOptions<ESObject>
   @Require @BuilderParam contentBuilder: (item: ESObject, index: number) => void
-  @BuilderParam thumbBuilder: (item: ESObject, index: number) => void
   @BuilderParam toolBuilder: () => void
   @Local private currentPage: number = 0
   @Local private alpha: number = 0
@@ -109,12 +105,6 @@ export struct MediaPreviewComponent {
   @Local private scaleRadio: number = 1
   private firstLoad: boolean = false
   @Local private animating: boolean = false
-  private previewComponentInfo?: componentUtils.ComponentInfo
-  @Local private thumbWidth?: Length = 0
-  @Local private thumbHeight?: Length = 0
-  @Local private thumbX?: Length = 0
-  @Local private thumbY?: Length = 0
-  private componentUtils: ComponentUtils.ComponentUtils = this.getUIContext().getComponentUtils()
   private isScrolling: boolean = false
   private timeOutTag: number = 0
   private dataSource: PreviewDataSource = new PreviewDataSource() // 新增数据源实例
@@ -139,29 +129,7 @@ export struct MediaPreviewComponent {
         .height('100%')
         .backgroundColor(this.options.backgroundColor)
         .opacity(this.alpha)
-      // 动画还没完成的效果
-      // 先隐藏了，不需要动画，后面可以缩略图，配合一镜到底，做一些个性化
-      /*  Swiper() {
-          LazyForEach(this.dataSource, (item: ESObject, index: number) => {
-            if (this.thumbBuilder != undefined) {
-              this.thumbBuilder(item, index)
-            } else {
-              this.contentBuilder(item, index)
-            }
-          }, (item: ESObject, index: number) => JSON.stringify(item) + index)
-        }
-        .index(this.currentPage)
-        .margin({
-          left: this.thumbX,
-          top: this.thumbY,
-        })
-        .width(this.thumbWidth)
-        .height(this.thumbHeight)
-        .indicator(false)
-        .loop(false)
-        .cachedCount(0)
-        .visibility(this.animating ? Visibility.Visible : Visibility.Hidden)*/
-
+      
       Swiper() {
         LazyForEach(this.dataSource, (item: ESObject, index: number) => {
           Column() {
@@ -183,12 +151,9 @@ export struct MediaPreviewComponent {
               .scale({ x: this.scaleRadio, y: this.scaleRadio })
               .visibility(!this.animating && this.firstLoad ? Visibility.Visible : Visibility.Hidden)
               .onAreaChange((_oldValue, newValue) => {
-                if (newValue.height > 0) {
-                  this.getPreviewUIInfo(index)
-                  if (!this.firstLoad) {
-                    this.firstLoad = true
-                    this.startAnimation()
-                  }
+                if (newValue.height > 0 && !this.firstLoad) {
+                  this.firstLoad = true
+                  this.startAnimation()
                 }
               })
           }
@@ -298,69 +263,39 @@ export struct MediaPreviewComponent {
     })
   }
 
-  getPreviewUIInfo(index: number) {
-    let result =
-      this.componentUtils.getRectangleById(`preview+${this.options.idBuilder(this.options.dataList[index],
-        index)}`)
-    this.previewComponentInfo = result
-  }
-
-  getInitUIInfo() {
-    let id = this.options.idBuilder(this.options.dataList[this.currentPage], this.currentPage)
-    let result = this.componentUtils.getRectangleById(id)
-    if (result.size.width > 0 && result.size.height > 0) {
-      this.thumbX = px2vp(result.screenOffset?.x)
-      this.thumbY = px2vp(result.screenOffset?.y)
-      this.thumbWidth = px2vp(result.size?.width)
-      this.thumbHeight = px2vp(result.size?.height)
-    } else {
-      this.thumbX = px2vp(display.getDefaultDisplaySync().width) / 2 - 10
-      this.thumbY = px2vp(display.getDefaultDisplaySync().height) / 2 - 10
-      this.thumbWidth = 10
-      this.thumbHeight = 10
-    }
-  }
-
   startAnimation() {
-    // @issue https://gitee.com/lyb5834/media-preview/issues/IB6B0R
     if (this.animating) {
       return
     }
-    this.getInitUIInfo()
     this.animating = true
     animateTo({
-      duration: this.options.duration, onFinish: () => {
+      duration: this.options.duration,
+      curve: Curve.EaseOut,
+      onFinish: () => {
         this.animating = false
       }
     }, () => {
       this.alpha = 1
-      this.thumbX = px2vp(this.previewComponentInfo?.screenOffset?.x)
-      this.thumbY = px2vp(this.previewComponentInfo?.screenOffset?.y)
-      this.thumbWidth = px2vp(this.previewComponentInfo?.size?.width)
-      this.thumbHeight = px2vp(this.previewComponentInfo?.size?.height)
+      this.scaleRadio = 1
     })
   }
 
   closeAnimation(animated: boolean = true) {
-    // @issue https://gitee.com/lyb5834/media-preview/issues/IB6B0R
     if (this.animating) {
       return
     }
-    this.getPreviewUIInfo(this.currentPage)
     this.animating = true
-    this.thumbX = px2vp(this.previewComponentInfo?.screenOffset?.x) + this.currentOffsetX
-    this.thumbY = px2vp(this.previewComponentInfo?.screenOffset?.y) + this.currentOffsetY
-    this.thumbWidth = px2vp(this.previewComponentInfo?.size?.width) * this.scaleRadio
-    this.thumbHeight = px2vp(this.previewComponentInfo?.size?.height) * this.scaleRadio
     animateTo({
-      duration: animated ? this.options.duration : 0, onFinish: () => {
+      duration: animated ? this.options.duration : 0,
+      curve: Curve.EaseIn,
+      onFinish: () => {
         this.animating = false
         this.options.onBackListener()
         PromptActionTool.closeCustomDialog(this.getUIContext(), this.options.dialogId)
       }
     }, () => {
-      this.getInitUIInfo()
       this.alpha = 0
+      this.scaleRadio = 0.8
     })
   }
 }

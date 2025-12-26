@@ -22,7 +22,7 @@ export struct DefaultPreview {
             this.livePhotoBuilder(item, index)
           }
         },
-      thumbBuilder: this.option.thumbBuilder,
+      // thumbBuilder: this.option.thumbBuilder,
       toolBuilder: this.option.toolBuilder,
     })
       .width('100%')
