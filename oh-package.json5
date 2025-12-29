@@ -1,6 +1,6 @@
 {
   "name": "@xcx/quick-preview",
-  "version": "1.0.1",
+  "version": "1.0.1+1",
   "description": "图片、视频、动图预览插件，可自定义",
   "keywords": [
     "preview",
@@ -15,5 +15,7 @@
   "main": "Index.ets",
   "author": "leggod",
   "license": "Apache-2.0",
+  "homepage": "https://gitee.com/leggodd/quick-preveiw",
+  "repository": "https://gitee.com/leggodd/quick-preveiw",
   "dependencies": {}
 }

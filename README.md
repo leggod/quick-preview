@@ -11,8 +11,9 @@
 
 执行安装命令
 `ohpm install @xcx/quick-preview`
-
-#### 效果预览
+#### >=1.0.1效果预览
+![preview](src/main/resources/base/media/preview2.gif)
+#### 1.0.0效果预览
 ![preview](src/main/resources/base/media/preview.gif)
 
 
