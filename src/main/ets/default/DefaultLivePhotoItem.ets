@@ -5,7 +5,6 @@ import { BusinessError } from '@kit.BasicServicesKit';
 export struct DefaultLivePhotoItem {
   @Param @Require resource: DefaultMediaModel
   @Param index: number = 0
-  @Param onLongPressListener: (item: DefaultMediaModel, index: number) => void = () => {}
   @Param onPageChangedListener: (item: DefaultMediaModel, index: number) => void = () => {}
   private videoController = new VideoController()
   @Local showVideo: boolean = false;
@@ -73,11 +72,5 @@ export struct DefaultLivePhotoItem {
     .justifyContent(FlexAlign.Center)
     .width("100%")
     .clip(true)
-    .gesture(
-      LongPressGesture({ duration: 300 })
-        .onAction((_event) => {
-          this.onLongPressListener?.(this.resource, this.index)
-        })
-    )
   }
 }

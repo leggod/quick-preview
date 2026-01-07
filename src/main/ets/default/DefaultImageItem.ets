@@ -4,7 +4,6 @@ import { DefaultMediaModel } from './DefaultMediaModel'
 export struct DefaultImageItem {
   @Param resource: DefaultMediaModel = new DefaultMediaModel()
   @Param index: number = 0
-  @Param onLongPressListener: (item: DefaultMediaModel, index: number) => void = () => {}
   // -1 失败，0 加载中，1加载成功
   @Local private loadingStatus: number = 0
 
@@ -33,11 +32,5 @@ export struct DefaultImageItem {
     .justifyContent(FlexAlign.Center)
     .width("100%")
     .clip(true)
-    .gesture(
-      LongPressGesture({ repeat: false, duration: 400 })
-        .onAction((_event) => {
-          this.onLongPressListener?.(this.resource, this.index)
-        })
-    )
   }
 }

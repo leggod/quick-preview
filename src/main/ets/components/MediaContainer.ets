@@ -112,7 +112,7 @@ export struct MediaContainer {
     .gesture(
       GestureGroup(
         GestureMode.Exclusive,
-
+        
         // 捏合手势
         PinchGesture()
           .onActionStart((event) => {

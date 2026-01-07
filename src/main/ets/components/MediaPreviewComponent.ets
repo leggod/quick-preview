@@ -157,6 +157,12 @@ export struct MediaPreviewComponent {
                 }
               })
           }
+          .gesture(
+            LongPressGesture({ repeat: false, duration: 400 })
+              .onAction((_event) => {
+                this.options.onLongPressListener?.(item, index)
+              })
+          )
           .width('100%')
           .justifyContent(FlexAlign.Center)
         }, (item: ESObject, index: number) => JSON.stringify(item) + index)

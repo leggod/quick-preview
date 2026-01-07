@@ -6,8 +6,6 @@ import { BusinessError } from '@kit.BasicServicesKit';
 export struct DefaultVideoItem {
   @Param @Require resource: DefaultMediaModel
   @Param @Require index: number
-  @Param onLongPressListener: (item: DefaultMediaModel, index: number) => void = () => {
-  }
 
   build() {
     Column() {
@@ -21,12 +19,6 @@ export struct DefaultVideoItem {
     .justifyContent(FlexAlign.Center)
     .width("100%")
     .height("100%")
-    .gesture(
-      LongPressGesture({ duration: 300 })
-        .onAction((_event) => {
-          this.onLongPressListener?.(this.resource, this.index)
-        })
-    )
   }
 }
 

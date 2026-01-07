@@ -34,7 +34,6 @@ export struct DefaultPreview {
     DefaultImageItem({
       resource: item,
       index: index,
-      onLongPressListener: this.option.onLongPressListener,
     })
   }
 
@@ -43,7 +42,6 @@ export struct DefaultPreview {
     DefaultVideoItem({
       resource: item,
       index: index,
-      onLongPressListener: this.option.onLongPressListener,
     })
   }
 
@@ -52,7 +50,6 @@ export struct DefaultPreview {
     DefaultLivePhotoItem({
       resource: item,
       index: index,
-      onLongPressListener: this.option.onLongPressListener,
     })
   }
 }
