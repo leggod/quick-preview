@@ -108,19 +108,19 @@ export struct MediaPreviewComponent {
   private isScrolling: boolean = false
   private timeOutTag: number = 0
   private dataSource: PreviewDataSource = new PreviewDataSource() // 新增数据源实例
-
   aboutToAppear() {
     this.currentPage = this.options.initIndex
     this.options.onPageChangedListener(this.options.dataList[this.currentPage], this.currentPage)
     this.dataSource.pushData(this.options.dataList)
   }
 
-  @Monitor("valueChanged")
+  // 本来在这监听的，但是现在监听不到了，以后再想办法
+  /*@Monitor("options.needDismiss")
   valueChanged() {
     if (this.options.needDismiss) {
       this.closeAnimation(this.options.dismissAnimation)
     }
-  }
+  }*/
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {

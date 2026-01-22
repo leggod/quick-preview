@@ -11,7 +11,6 @@ export struct DefaultVideoItem {
     Column() {
       VideoPlayer({
         src: this.resource.sourceSrc,
-        placeholder: this.resource.placeholder
       })
         .width("100%")
         .height('100%')
@@ -49,11 +48,11 @@ export struct VideoPlayer {
     Column() {
       Stack({ alignContent: Alignment.Bottom }) {
         this.setupVideo()
-        this.placeImageUI()
         this.bottomViewUI()
       }
       .width("100%")
       .height("100%")
+
     }
     .onClick(() => this.playAction())
     .onVisibleAreaChange([0.0, 1.0], (isVisible, currentRatio) => {
@@ -114,26 +113,12 @@ export struct VideoPlayer {
   }
 
   @Builder
-  placeImageUI() {
-    Image(this.previewUri)
-      .width("100%")
-      .height("100%")
-      .alt(this.placeholder)
-      .objectFit(ImageFit.Contain)
-      .visibility((this.playerState === PlayerState.STATE_PLAYING
-        || this.playerState === PlayerState.STATE_PAUSED
-        || this.playerState === PlayerState.STATE_COMPLETED
-        || this.playerState === PlayerState.STATE_ERROR) ? Visibility.Hidden : Visibility.Visible)
-  }
-
-  @Builder
   bottomViewUI() {
-    Row({ space: 8 }) {
+    Row({ space: 6 }) {
       Image(this.isPlaying ? $r('app.media.iv_pause') : $r('app.media.iv_play'))
         .width(25)
         .height(25)
         .objectFit(ImageFit.Fill)
-      Text(this.getTextTime(this.currentTime)).fontColor(Color.White).fontSize(16)
       Slider({
         value: this.currentTime,
         min: 0,
@@ -143,11 +128,11 @@ export struct VideoPlayer {
       })
         .layoutWeight(1)
         .blockColor(Color.White)
+        .trackThickness(3)
         .trackColor(Color.Gray)
         .selectedColor(Color.White)
         .showSteps(false)
         .showTips(false)
-        .trackThickness(4)
         .onChange((num, mode) => {
           let n = Math.floor(num)
           this.currentTime = n
@@ -158,7 +143,12 @@ export struct VideoPlayer {
             this.controller?.pause()
           }
         })
-      Text(this.getTextTime(this.totalTime)).fontColor(Color.White).fontSize(16)
+      Row(){
+        Text(this.getTextTime(this.currentTime)).fontColor(Color.White).fontSize(12)
+        Text('/').fontColor(Color.White).fontSize(12)
+        Text(this.getTextTime(this.totalTime)).fontColor(Color.White).fontSize(12)
+      }
+
     }
     .padding({
       left: 16,

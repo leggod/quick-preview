@@ -35,11 +35,15 @@ export class PromptActionTool {
         maskColor: Color.Transparent,
         transition: TransitionEffect.IDENTITY,
         keyboardAvoidMode: KeyboardAvoidMode.NONE,
-        onWillDismiss: (action: DismissDialogAction) => {
-          if (!value.params.dismissOnSystemBack) { return }
-          if (action.reason == DismissReason.PRESS_BACK) {
+        onWillDismiss: (dismissDialogAction: DismissDialogAction) => {
+          // 1、PRESS_BACK    点击三键back、侧滑（左滑/右滑）、键盘ESC。
+          // 2、TOUCH_OUTSIDE    点击遮障层时
+          // 3、CLOSE_BUTTON    点击关闭按钮
+          if (dismissDialogAction.reason == DismissReason.PRESS_BACK) {
             value.params.needDismiss = true
-          } else if (action.reason == DismissReason.TOUCH_OUTSIDE) {
+            value.params.onBackListener();
+            dismissDialogAction.dismiss();
+          } else if (dismissDialogAction.reason == DismissReason.TOUCH_OUTSIDE) {
             value.params.needDismiss = true
           }
           PromptActionTool.updateCustomDialog<T>(value.params)

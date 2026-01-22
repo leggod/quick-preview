@@ -47,6 +47,10 @@ export class QuickPreviewOptions<T extends MediaModel> extends PromptActionBaseB
    */
   dismissOnDrag: boolean = true
   /**
+   * 是否支持系统返回关闭 默认 true
+   */
+  dismissOnSystemBack:boolean= true
+  /**
    * 设置item的id 默认是 model + index
    */
   idBuilder: (item: T, index: number) => string = (item, index) => JSON.stringify(item) + index
